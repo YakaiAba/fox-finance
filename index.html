@@ -394,7 +394,7 @@ details.card[open]>summary{margin-bottom:6px}
 <script>
 (function(){
 'use strict';
-var APP_VER='1.91 (05/12/2026)';
+var APP_VER='1.92 (05/12/2026)';
 var PICI='<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="17" rx="2.5" fill="#fff" stroke="#8a93a6" stroke-width="1.2"/><rect x="4.6" y="6" width="14.8" height="12" rx="1" fill="#cfe6ff"/><circle cx="15.8" cy="9.2" r="1.7" fill="#ffc53d"/><path d="M4.6 18l4.6-6 3.4 4.2 2.4-2.6 4.4 4.4z" fill="#5fa36a"/></svg>';
 var KEY='chitieu.v1',LKEY='chitieu.local',SKEY='chitieu.sync';
 var LISTS=['entries','cats','budgets','assets'];
@@ -864,7 +864,7 @@ var noteSt=null;
 function pgNote(){
   var s=noteSt;
   return '<div class="card"><label class="l" style="margin-top:0">Ngày</label><button class="fld" data-a="notedate" style="width:100%;padding:11px">'+dlabel(s.date)+' ▾</button>'
-   +'<label class="l" for="nn">Tiêu đề (không bắt buộc)</label><input class="inp" id="nn" maxlength="60" autocomplete="off" placeholder="Ví dụ: Nhớ gọi điện cho bác sĩ" value="'+esc(s.name)+'">'
+   +'<label class="l" for="nn">Tiêu đề (không bắt buộc)</label><input class="inp" id="nn" maxlength="60" autocomplete="off" placeholder="Ví dụ: Bảo dưỡng xe" value="'+esc(s.name)+'">'
    +'<label class="l" for="nd">Nội dung</label><textarea class="inp" id="nd" rows="6" maxlength="2000" placeholder="Nội dung ghi chú…" style="width:100%;resize:vertical;font-family:inherit;font-size:16px">'+esc(s.desc)+'</textarea></div>'
    +'<button class="primary" data-a="notesave">Lưu ghi chú</button>'+(s.id?'<button class="ghost red" data-a="notedel">Xóa ghi chú này</button>':'');
 }
@@ -949,7 +949,7 @@ function formClick(t){
 function pickDate(cur,cb){
   var p=parse(cur),yr=new Date().getFullYear();
   function opts(a,b,sel,f){var h='';for(var i=a;i<=b;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+(f?f(i):i)+'</option>';return h}
-  dlg('<h2>Chọn ngày</h2><div class="pd"><div><label for="pd">Ngày</label><select id="pd">'+opts(1,dim(p.y,p.m),p.d)+'</select></div><div><label for="pm">Tháng</label><select id="pm">'+opts(1,12,p.m)+'</select></div><div><label for="py">Năm</label><select id="py">'+opts(yr-15,yr+5,p.y)+'</select></div></div>',
+  dlg('<h2>Chọn ngày</h2><div class="pd"><div><label for="pd">Ngày</label><select id="pd">'+opts(1,dim(p.y,p.m),p.d)+'</select></div><div><label for="pm">Tháng</label><select id="pm">'+opts(1,12,p.m)+'</select></div><div><label for="py">Năm</label><select id="py">'+opts(1900,yr+5,p.y)+'</select></div></div>',
     [{t:'Hôm nay',f:function(){cb(today())}},{t:'Bỏ qua'},{t:'Chọn',c:'pr',f:function(){cb(ds(+$('#py').value,+$('#pm').value,Math.min(+$('#pd').value,dim(+$('#py').value,+$('#pm').value))))}}],
     function(){
       function fix(){var y=+$('#py').value,m=+$('#pm').value,d=Math.min(+$('#pd').value,dim(y,m));$('#pd').innerHTML=opts(1,dim(y,m),d)}
@@ -1301,7 +1301,7 @@ function calHTML(){
   for(var i=0;i<rows*7;i++){
     var d=i-first+1,inM=d>=1&&d<=n,dd=ds(c.y,c.m,1);
     if(inM){dd=ds(c.y,c.m,d);var o=tot[dd];
-      var star=evd[dd]?'<span class="st">⭐️</span>':'',nts=notes(dd).length,hk=(pwi[dd]&&pwi[dd].length)||mems(dd).length||nts,col=hk?'<span class="mk3"><i>'+((pwi[dd]&&pwi[dd].length)?BULB:'')+'</i><i>'+(mems(dd).length?'❤️':'')+'</i><i>'+(nts?'📌':'')+'</i></span>':'';
+      var star=evd[dd]?'<span class="st">⭐️</span>':'',nts=notes(dd).length,hk=(pwi[dd]&&pwi[dd].length)||mems(dd).length||nts,col=hk?'<span class="mk3"><i>'+(mems(dd).length?'❤️':'')+'</i><i>'+((pwi[dd]&&pwi[dd].length)?BULB:'')+'</i><i>'+(nts?'📌':'')+'</i></span>':'';
       h+='<button data-a="calsel" data-d="'+dd+'" class="'+(dd===c.sel?'sel ':'')+(dd===td?'td ':'')+(hk?'hk':'')+'"><span class="top"><span class="d">'+d+'</span>'+star+'</span>'+col+(o&&o.thu?'<span class="nt2 t" data-s="+'+shortAmt(o.thu)+'">+'+calAmt(o.thu)+'</span>':'')+(o&&o.chi?'<span class="nt2 c" data-s="-'+shortAmt(o.chi)+'">-'+calAmt(o.chi)+'</span>':'')+(function(){var m=dayThumb(dd);return m?'<span class="cth"><img src="'+m.t+'" alt=""></span>':''})()+'</button>';
     }else{
       var t=new Date(c.y,c.m-1,d);h+='<button class="o" disabled><span class="d">'+t.getDate()+'</span></button>';
@@ -2487,8 +2487,8 @@ function pgProf(){
    +'<label class="l">Ngày sinh (không bắt buộc)</label><div class="prow"><button class="fld" data-a="profbd" style="flex:1;padding:11px;text-align:left">'+(P.bd?dlabel(P.bd)+' ▾':'Chưa chọn ▾')+'</button>'+(P.bd?'<button class="cpy" data-a="profbdx">Xóa</button>':'')+'</div>'
    +'<div class="mut" style="margin-top:4px;font-size:13px">Ngày này được thêm sẵn vào Danh sách sự kiện, nhắc lại mỗi năm.</div>'
    +'<label class="l" for="pph">Số điện thoại (không bắt buộc)</label><div class="prow"><input class="inp" id="pph" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Chưa nhập vào" value="'+esc(P.phone||'')+'"><button class="cpy" data-a="profcopy">Sao chép</button></div>'
-   +'<label class="l">Mã QR của tôi (không bắt buộc)</label><div class="qrr">'+P.qr.map(function(k,i){var x=IMG.th[k];return x?'<div class="mgi"><button type="button" data-a="profqrview" data-i="'+i+'"><img src="'+x.t+'" alt="Mã QR '+(i+1)+'"></button><button type="button" class="mgx" data-a="profqrrm" data-i="'+i+'" aria-label="Bỏ ảnh">✕</button></div>':''}).join('')+'</div>'
-   +'<div class="row imr" style="margin-top:8px;border:0;padding:0">'+(n<4?'<span class="imb"><label class="imbtn cam" aria-label="Thêm ảnh mã QR">'+PICI+'<input type="file" accept="image/*" multiple data-pqr="1"></label></span>':'<span class="mut" style="font-size:13px">Đã đủ ảnh, bấm ✕ để bỏ bớt</span>')+'<span class="imn">('+n+'/4)</span></div>'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><label class="l">Mã QR của tôi (không bắt buộc)</label>'+(n?'<button class="cpy" data-a="profqredit" style="margin-top:12px">'+(profSt.edit?'Xong':'Sửa')+'</button>':'')+'</div><div class="qrr">'+P.qr.map(function(k,i){var x=IMG.th[k];return x?'<div class="mgi"><button type="button" data-a="profqrview" data-i="'+i+'"><img src="'+x.t+'" alt="Mã QR '+(i+1)+'"></button>'+(profSt.edit?'<button type="button" class="mgx" data-a="profqrrm" data-i="'+i+'" aria-label="Xóa ảnh">✕</button>':'')+'</div>':''}).join('')+'</div>'
+   +'<div class="row imr" style="margin-top:8px;border:0;padding:0">'+(n<4?'<span class="imb"><label class="imbtn cam" aria-label="Thêm ảnh mã QR">'+PICI+'<input type="file" accept="image/*" multiple data-pqr="1"></label></span>':'<span class="mut" style="font-size:13px">Đã đủ ảnh, bấm Sửa để xóa bớt</span>')+'<span class="imn">('+n+'/4)</span></div>'
    +'<label class="l" for="pds">Mô tả</label><textarea class="inp" id="pds" rows="6" maxlength="1000" placeholder="Bạn có thể ghi ra đây những điều bạn muốn như là về bản thân, ước mơ, mục tiêu hoặc đơn giản hơn là các dòng ghi chú khác" style="width:100%;resize:vertical;font-family:inherit;font-size:16px">'+esc(P.desc||'')+'</textarea></div>';
   return h;
 }
@@ -2979,7 +2979,8 @@ var ACT={
     var ok=function(){toast('Đã sao chép '+v)},fb=function(){var t=document.createElement('textarea');t.value=v;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){toast('Không sao chép được')}document.body.removeChild(t)};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(ok,fb);else fb()},
   profqrview:function(t){var P=profO(),k=P.qr[+t.dataset.i];if(!k)return;imgView(P.qr.map(imgFull).slice(+t.dataset.i).concat(P.qr.map(imgFull).slice(0,+t.dataset.i)))},
-  profqrrm:function(t){var P=profO(),i=+t.dataset.i,k=P.qr[i];if(!k)return;imgDel(k);P.qr.splice(i,1);saveL();renderPage()},
+  profqredit:function(){profSt.edit=!profSt.edit;renderPage()},
+  profqrrm:function(t){var P=profO(),i=+t.dataset.i,k=P.qr[i];if(!k)return;imgDel(k);P.qr.splice(i,1);if(!P.qr.length)profSt.edit=false;saveL();renderPage()},
   noteadd:function(){openPage('note',null)},
   noteedit:function(t){openPage('note',t.dataset.id)},
   notedate:function(){pickDate(noteSt.date,function(v){noteSt.date=v;renderPage()})},
